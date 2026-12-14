@@ -18,7 +18,7 @@ export const MAX_ZOOM = 3;
 export const DEFAULT_FONT_FAMILY =
   "'CustomStory', 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 
-export const PRESETS = ['top', 'bottom', 'split', 'center'];
+export const PRESETS = ['top', 'center', 'bottom'];
 
 export const COLORS = {
   white: '#FFFFFF',
@@ -27,40 +27,22 @@ export const COLORS = {
 
 export const SCALES = {
   S: {
-    primarySize: 36,
-    primaryWeight: 500,
-    primaryLineHeight: 36 * 1.28,
-    primaryTracking: -0.015 * 36,
-    secondarySize: 30,
-    secondaryWeight: 400,
-    secondaryLineHeight: 30 * 1.28,
-    secondaryTracking: 0,
-    secondaryAlpha: 0.68,
-    blockGap: 14,
+    fontSize: 36,
+    fontWeight: 500,
+    lineHeight: 36 * 1.28,
+    tracking: -0.015 * 36,
   },
   M: {
-    primarySize: 44,
-    primaryWeight: 500,
-    primaryLineHeight: 44 * 1.24,
-    primaryTracking: -0.015 * 44,
-    secondarySize: 34,
-    secondaryWeight: 400,
-    secondaryLineHeight: 34 * 1.26,
-    secondaryTracking: 0,
-    secondaryAlpha: 0.68,
-    blockGap: 18,
+    fontSize: 44,
+    fontWeight: 500,
+    lineHeight: 44 * 1.24,
+    tracking: -0.015 * 44,
   },
   L: {
-    primarySize: 56,
-    primaryWeight: 500,
-    primaryLineHeight: 56 * 1.18,
-    primaryTracking: -0.02 * 56,
-    secondarySize: 38,
-    secondaryWeight: 400,
-    secondaryLineHeight: 38 * 1.24,
-    secondaryTracking: 0,
-    secondaryAlpha: 0.68,
-    blockGap: 22,
+    fontSize: 56,
+    fontWeight: 500,
+    lineHeight: 56 * 1.18,
+    tracking: -0.02 * 56,
   },
 };
 
@@ -70,8 +52,7 @@ export function createInitialState() {
     zoom: 1,
     offsetX: 0,
     offsetY: 0,
-    primaryText: '',
-    secondaryText: '',
+    text: '',
     preset: 'bottom',
     scale: 'M',
     color: COLORS.white,

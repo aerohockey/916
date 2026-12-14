@@ -40,12 +40,12 @@
       <section class="deck-panel" aria-label="Story layout controls">
         <div class="control-deck">
           <div class="field-group">
-            <label class="field-label" for="input-primary">Primary</label>
+            <label class="field-label" for="input-text">Text</label>
             <textarea
-              id="input-primary"
+              id="input-text"
               class="text-input text-area"
-              rows="2"
-              placeholder="Headline or statement"
+              rows="3"
+              placeholder="Write text..."
               autocomplete="off"
               autocorrect="off"
               spellcheck="false"
@@ -53,25 +53,11 @@
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="input-secondary">Secondary</label>
-            <input
-              type="text"
-              id="input-secondary"
-              class="text-input"
-              placeholder="Role, date, or caption"
-              autocomplete="off"
-              autocorrect="off"
-              spellcheck="false"
-            >
-          </div>
-
-          <div class="field-group">
             <span class="field-label" id="label-grid">Grid</span>
-            <div class="segmented segmented-4" role="group" aria-labelledby="label-grid">
+            <div class="segmented segmented-3" role="group" aria-labelledby="label-grid">
               <button type="button" class="seg-btn" data-preset="top" aria-pressed="false">Top</button>
+              <button type="button" class="seg-btn" data-preset="center" aria-pressed="false">Center</button>
               <button type="button" class="seg-btn" data-preset="bottom" aria-pressed="true">Bottom</button>
-              <button type="button" class="seg-btn" data-preset="split" aria-pressed="false">Split</button>
-              <button type="button" class="seg-btn" data-preset="center" aria-pressed="false">Center-Left</button>
             </div>
           </div>
 

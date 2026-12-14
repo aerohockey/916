@@ -245,64 +245,26 @@ export function layoutTypography(state) {
   const fontFamily = getActiveFontFamily();
   const ctx = getMeasureContext();
 
-  const rawPrimary = wrapTextBlock(
+  const rawLines = wrapTextBlock(
     ctx,
-    state?.primaryText || '',
-    scale.primaryWeight,
-    scale.primarySize,
-    scale.primaryTracking,
+    state?.text || '',
+    scale.fontWeight,
+    scale.fontSize,
+    scale.tracking,
     fontFamily
   );
 
-  const rawSecondary = wrapTextBlock(
-    ctx,
-    state?.secondaryText || '',
-    scale.secondaryWeight,
-    scale.secondarySize,
-    scale.secondaryTracking,
-    fontFamily
+  const height = computeBlockHeight(
+    rawLines.length,
+    scale.fontSize,
+    scale.lineHeight
   );
 
-  const primaryHeight = computeBlockHeight(
-    rawPrimary.length,
-    scale.primarySize,
-    scale.primaryLineHeight
-  );
-  const secondaryHeight = computeBlockHeight(
-    rawSecondary.length,
-    scale.secondarySize,
-    scale.secondaryLineHeight
-  );
-
-  const hasPrimary = rawPrimary.length > 0;
-  const hasSecondary = rawSecondary.length > 0;
-  const gap = hasPrimary && hasSecondary ? scale.blockGap : 0;
-
-  let primaryY = TOP_ANCHOR_Y;
-  let secondaryY = TOP_ANCHOR_Y;
-
+  let y = BOTTOM_ANCHOR_Y - height;
   if (preset === 'top') {
-    primaryY = TOP_ANCHOR_Y;
-    secondaryY = hasPrimary
-      ? primaryY + primaryHeight + gap
-      : TOP_ANCHOR_Y;
-  } else if (preset === 'bottom') {
-    const totalHeight = primaryHeight + gap + secondaryHeight;
-    const startY = BOTTOM_ANCHOR_Y - totalHeight;
-    primaryY = startY;
-    secondaryY = hasPrimary
-      ? startY + primaryHeight + gap
-      : BOTTOM_ANCHOR_Y - secondaryHeight;
-  } else if (preset === 'split') {
-    primaryY = TOP_ANCHOR_Y;
-    secondaryY = BOTTOM_ANCHOR_Y - secondaryHeight;
+    y = TOP_ANCHOR_Y;
   } else if (preset === 'center') {
-    const totalHeight = primaryHeight + gap + secondaryHeight;
-    const startY = OPTICAL_CENTER_Y - totalHeight / 2;
-    primaryY = startY;
-    secondaryY = hasPrimary
-      ? startY + primaryHeight + gap
-      : startY;
+    y = OPTICAL_CENTER_Y - height / 2;
   }
 
   return {
@@ -310,37 +272,20 @@ export function layoutTypography(state) {
     scale,
     preset,
     color,
-    primary: {
+    block: {
       lines: assignLineCoordinates(
-        rawPrimary,
+        rawLines,
         MARGIN_X,
-        primaryY,
-        scale.primaryLineHeight
+        y,
+        scale.lineHeight
       ),
-      fontSize: scale.primarySize,
-      fontWeight: scale.primaryWeight,
-      lineHeight: scale.primaryLineHeight,
-      tracking: scale.primaryTracking,
-      alpha: 1,
+      fontSize: scale.fontSize,
+      fontWeight: scale.fontWeight,
+      lineHeight: scale.lineHeight,
+      tracking: scale.tracking,
       x: MARGIN_X,
-      y: primaryY,
-      height: primaryHeight,
-    },
-    secondary: {
-      lines: assignLineCoordinates(
-        rawSecondary,
-        MARGIN_X,
-        secondaryY,
-        scale.secondaryLineHeight
-      ),
-      fontSize: scale.secondarySize,
-      fontWeight: scale.secondaryWeight,
-      lineHeight: scale.secondaryLineHeight,
-      tracking: scale.secondaryTracking,
-      alpha: scale.secondaryAlpha,
-      x: MARGIN_X,
-      y: secondaryY,
-      height: secondaryHeight,
+      y,
+      height,
     },
   };
 }
@@ -377,8 +322,7 @@ function drawEmptyPlaceholder(ctx, state, scaleX, fontFamily) {
   ctx.lineTo(cx, cy + arm);
   ctx.stroke();
 
-  const hasAnyText =
-    Boolean(state?.primaryText?.trim()) || Boolean(state?.secondaryText?.trim());
+  const hasAnyText = Boolean(state?.text?.trim());
   if (!hasAnyText) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
     ctx.font = buildFontString(500, 22, fontFamily);
@@ -488,9 +432,10 @@ export function renderStory(ctx, state, options = { mode: 'preview' }) {
   }
   // mode === 'text': leaves canvas 100% transparent behind text.
 
-  // Typography pass — flat Swiss ink only, zero shadows/strokes/pills.
-  if (layout.primary.lines.length > 0 || layout.secondary.lines.length > 0) {
+  // Typography pass — flat Swiss ink only, zero opacity/shadows/strokes/pills.
+  if (layout.block.lines.length > 0) {
     ctx.save();
+    ctx.globalAlpha = 1;
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
     ctx.shadowOffsetX = 0;
@@ -498,38 +443,16 @@ export function renderStory(ctx, state, options = { mode: 'preview' }) {
     ctx.fillStyle = layout.color;
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
-
-    if (layout.primary.lines.length > 0) {
-      ctx.globalAlpha = layout.primary.alpha;
-      ctx.font = buildFontString(
-        layout.primary.fontWeight,
-        layout.primary.fontSize,
-        layout.fontFamily
-      );
-      setCanvasLetterSpacing(ctx, layout.primary.tracking);
-      for (let i = 0; i < layout.primary.lines.length; i += 1) {
-        drawTrackedLine(ctx, layout.primary.lines[i], layout.primary.tracking);
-      }
-      setCanvasLetterSpacing(ctx, 0);
+    ctx.font = buildFontString(
+      layout.block.fontWeight,
+      layout.block.fontSize,
+      layout.fontFamily
+    );
+    setCanvasLetterSpacing(ctx, layout.block.tracking);
+    for (let i = 0; i < layout.block.lines.length; i += 1) {
+      drawTrackedLine(ctx, layout.block.lines[i], layout.block.tracking);
     }
-
-    if (layout.secondary.lines.length > 0) {
-      ctx.globalAlpha = layout.secondary.alpha;
-      ctx.font = buildFontString(
-        layout.secondary.fontWeight,
-        layout.secondary.fontSize,
-        layout.fontFamily
-      );
-      setCanvasLetterSpacing(ctx, layout.secondary.tracking);
-      for (let i = 0; i < layout.secondary.lines.length; i += 1) {
-        drawTrackedLine(
-          ctx,
-          layout.secondary.lines[i],
-          layout.secondary.tracking
-        );
-      }
-      setCanvasLetterSpacing(ctx, 0);
-    }
+    setCanvasLetterSpacing(ctx, 0);
     ctx.restore();
   }
 

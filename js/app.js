@@ -27,8 +27,7 @@ const btnPhoto = document.getElementById('btn-photo');
 const btnGrid = document.getElementById('btn-grid');
 const fileInput = document.getElementById('file-input');
 
-const primaryInput = document.getElementById('input-primary');
-const secondaryInput = document.getElementById('input-secondary');
+const textInput = document.getElementById('input-text');
 
 const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
 const scaleButtons = Array.from(document.querySelectorAll('[data-scale]'));
@@ -107,7 +106,7 @@ function syncButtons() {
     btn.setAttribute('aria-pressed', String(btn.dataset.color === state.color));
   }
 
-  const hasText = Boolean(state.primaryText.trim() || state.secondaryText.trim());
+  const hasText = Boolean(state.text.trim());
   btnExportStory.disabled = isExporting || !state.image;
   btnExportText.disabled = isExporting || !hasText;
 }
@@ -174,14 +173,8 @@ btnGrid.addEventListener('click', () => {
   scheduleRender();
 });
 
-primaryInput.addEventListener('input', () => {
-  state.primaryText = primaryInput.value;
-  syncButtons();
-  scheduleRender();
-});
-
-secondaryInput.addEventListener('input', () => {
-  state.secondaryText = secondaryInput.value;
+textInput.addEventListener('input', () => {
+  state.text = textInput.value;
   syncButtons();
   scheduleRender();
 });
