@@ -1,16 +1,23 @@
 /*
- * Custom Story Font Override
- * Drop your font file into /fonts/ and uncomment the matching @font-face rule below.
- *
- * @font-face {
- *   font-family: 'CustomStory';
- *   src: url('../fonts/custom.woff2') format('woff2'),
- *        url('../fonts/custom.ttf') format('truetype');
- *   font-weight: 400 700;
- *   font-style: normal;
- *   font-display: swap;
- * }
+ * Story Font (Inter v4.1 — Regular 400 & Medium 500, Latin + Cyrillic)
+ * To swap for your own font later, drop .woff2/.ttf into /fonts/ and update url(...) below.
  */
+
+@font-face {
+  font-family: 'CustomStory';
+  src: url('../fonts/Inter-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'CustomStory';
+  src: url('../fonts/Inter-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --font-story: 'CustomStory', 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
