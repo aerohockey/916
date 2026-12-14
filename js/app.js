@@ -1,14 +1,11 @@
 import {
   STORY_WIDTH,
   STORY_HEIGHT,
-  MIN_ZOOM,
-  MAX_ZOOM,
   createInitialState,
 } from './config.js';
 import {
   loadImageFile,
   revokeImage,
-  zoomAroundPoint,
 } from './image.js';
 import {
   ensureFontsReady,
@@ -32,10 +29,6 @@ const textInput = document.getElementById('input-text');
 const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
 const scaleButtons = Array.from(document.querySelectorAll('[data-scale]'));
 const colorButtons = Array.from(document.querySelectorAll('[data-color]'));
-
-const zoomSlider = document.getElementById('zoom-slider');
-const zoomReadout = document.getElementById('zoom-readout');
-const btnReset = document.getElementById('btn-reset');
 
 const btnExportStory = document.getElementById('btn-export-story');
 const btnExportText = document.getElementById('btn-export-text');
@@ -76,23 +69,6 @@ function scheduleRender() {
   });
 }
 
-function isTransformDefault() {
-  return (
-    Math.abs(state.zoom - 1) < 0.001 &&
-    Math.abs(state.offsetX) < 0.5 &&
-    Math.abs(state.offsetY) < 0.5
-  );
-}
-
-function syncTransformControls() {
-  zoomSlider.min = String(MIN_ZOOM);
-  zoomSlider.max = String(MAX_ZOOM);
-  zoomSlider.value = state.zoom.toFixed(2);
-  zoomSlider.disabled = !state.image;
-  zoomReadout.textContent = `${state.zoom.toFixed(2)}×`;
-  btnReset.disabled = !state.image || isTransformDefault();
-}
-
 function syncButtons() {
   btnGrid.setAttribute('aria-pressed', String(state.showGrid));
 
@@ -112,7 +88,6 @@ function syncButtons() {
 }
 
 function syncAllControls() {
-  syncTransformControls();
   syncButtons();
   syncStatusBase();
 }
@@ -203,35 +178,13 @@ for (const btn of colorButtons) {
   });
 }
 
-zoomSlider.addEventListener('input', () => {
-  if (!state.image) return;
-  const nextZoom = Number(zoomSlider.value);
-  const next = zoomAroundPoint(
-    state.image,
-    state.zoom,
-    state.offsetX,
-    state.offsetY,
-    nextZoom,
-    STORY_WIDTH / 2,
-    STORY_HEIGHT / 2
-  );
-  state.zoom = next.zoom;
-  state.offsetX = next.offsetX;
-  state.offsetY = next.offsetY;
-  syncTransformControls();
-  scheduleRender();
-});
-
 function resetTransform() {
   if (!state.image) return;
   state.zoom = 1;
   state.offsetX = 0;
   state.offsetY = 0;
-  syncTransformControls();
   scheduleRender();
 }
-
-btnReset.addEventListener('click', resetTransform);
 
 attachCanvasGestures(canvas, {
   getState: () => state,
@@ -239,7 +192,6 @@ attachCanvasGestures(canvas, {
     state.zoom = zoom;
     state.offsetX = offsetX;
     state.offsetY = offsetY;
-    syncTransformControls();
     scheduleRender();
   },
   onReset: resetTransform,

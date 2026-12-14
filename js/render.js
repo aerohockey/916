@@ -332,17 +332,20 @@ function drawTrackedLine(ctx, line, tracking) {
   }
 }
 
-function drawEmptyPlaceholder(ctx, state, scaleX, fontFamily) {
+function drawEmptyPlaceholder(ctx, state, scaleX) {
   ctx.save();
   ctx.fillStyle = '#787878';
   ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
 
   const cx = STORY_WIDTH / 2;
   const cy = STORY_HEIGHT / 2;
-  const arm = 28;
-  const lineW = 1 / (scaleX || 1);
+  const arm = 64;
+  const lineW = 2 / (scaleX || 1);
+  const hasAnyText = Boolean(state?.text?.trim());
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.strokeStyle = hasAnyText
+    ? 'rgba(255, 255, 255, 0.16)'
+    : 'rgba(255, 255, 255, 0.56)';
   ctx.lineWidth = lineW;
   ctx.beginPath();
   ctx.moveTo(cx - arm, cy);
@@ -351,14 +354,6 @@ function drawEmptyPlaceholder(ctx, state, scaleX, fontFamily) {
   ctx.lineTo(cx, cy + arm);
   ctx.stroke();
 
-  const hasAnyText = Boolean(state?.text?.trim());
-  if (!hasAnyText) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
-    ctx.font = buildFontString(500, 22, fontFamily);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText('9:16  \u00B7  TAP TO LOAD PHOTO', cx, cy + 52);
-  }
   ctx.restore();
 }
 
@@ -447,7 +442,7 @@ export function renderStory(ctx, state, options = { mode: 'preview' }) {
     if (state?.image?.source) {
       drawPhoto(ctx, state);
     } else {
-      drawEmptyPlaceholder(ctx, state, scaleX, layout.fontFamily);
+      drawEmptyPlaceholder(ctx, state, scaleX);
     }
   } else if (mode === 'story') {
     if (state?.image?.source) {
