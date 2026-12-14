@@ -3,6 +3,7 @@ import {
   STORY_HEIGHT,
   MARGIN_X,
   MAX_TEXT_WIDTH,
+  TEXT_RIGHT_X,
   SAFE_TOP,
   SAFE_BOTTOM,
   TOP_ANCHOR_Y,
@@ -44,8 +45,20 @@ function buildFontString(weight, size, fontFamily) {
   return `${weight} ${size}px ${fontFamily}`;
 }
 
+function supportsCanvasLetterSpacing(ctx) {
+  return Boolean(ctx && typeof ctx.letterSpacing === 'string');
+}
+
+function setCanvasLetterSpacing(ctx, tracking) {
+  if (!supportsCanvasLetterSpacing(ctx)) return;
+  ctx.letterSpacing = tracking ? `${tracking}px` : '0px';
+}
+
 function measureGraphemesWidth(ctx, graphemes, tracking) {
   if (!ctx || graphemes.length === 0) return 0;
+  if (supportsCanvasLetterSpacing(ctx)) {
+    return ctx.measureText(graphemes.join('')).width;
+  }
   let width = 0;
   for (let i = 0; i < graphemes.length; i += 1) {
     width += ctx.measureText(graphemes[i]).width;
@@ -58,10 +71,13 @@ function measureGraphemesWidth(ctx, graphemes, tracking) {
 
 function measureTrackedText(ctx, text, tracking) {
   const graphemes = splitGraphemes(text);
+  const width = supportsCanvasLetterSpacing(ctx)
+    ? ctx.measureText(text).width
+    : measureGraphemesWidth(ctx, graphemes, tracking);
   return {
     text,
     graphemes,
-    width: measureGraphemesWidth(ctx, graphemes, tracking),
+    width,
   };
 }
 
@@ -146,17 +162,24 @@ function wrapTextBlock(ctx, text, fontWeight, fontSize, tracking, fontFamily) {
 
   if (ctx) {
     ctx.font = buildFontString(fontWeight, fontSize, fontFamily);
+    setCanvasLetterSpacing(ctx, tracking);
   }
 
-  const paragraphs = text.replace(/\r\n?/g, '\n').split('\n');
-  const lines = [];
-  for (let i = 0; i < paragraphs.length; i += 1) {
-    const paraLines = wrapParagraph(ctx, paragraphs[i], MAX_TEXT_WIDTH, tracking);
-    for (let j = 0; j < paraLines.length; j += 1) {
-      lines.push(paraLines[j]);
+  try {
+    const paragraphs = text.replace(/\r\n?/g, '\n').split('\n');
+    const lines = [];
+    for (let i = 0; i < paragraphs.length; i += 1) {
+      const paraLines = wrapParagraph(ctx, paragraphs[i], MAX_TEXT_WIDTH, tracking);
+      for (let j = 0; j < paraLines.length; j += 1) {
+        lines.push(paraLines[j]);
+      }
+    }
+    return lines;
+  } finally {
+    if (ctx) {
+      setCanvasLetterSpacing(ctx, 0);
     }
   }
-  return lines;
 }
 
 function computeBlockHeight(lineCount, fontSize, lineHeight) {
@@ -323,6 +346,10 @@ export function layoutTypography(state) {
 }
 
 function drawTrackedLine(ctx, line, tracking) {
+  if (supportsCanvasLetterSpacing(ctx)) {
+    ctx.fillText(line.text, line.x, line.y);
+    return;
+  }
   let cursorX = line.x;
   for (let i = 0; i < line.graphemes.length; i += 1) {
     const g = line.graphemes[i];
@@ -384,44 +411,45 @@ function drawSafeZones(ctx, state, scaleX, fontFamily) {
     : 'rgba(255, 255, 255, 0.48)';
   const lineW = 1 / (scaleX || 1);
   const bottomSafeY = STORY_HEIGHT - SAFE_BOTTOM;
-  const rightMarginX = STORY_WIDTH - MARGIN_X;
 
   ctx.save();
+  setCanvasLetterSpacing(ctx, 0);
   ctx.strokeStyle = guideColor;
   ctx.fillStyle = guideColor;
   ctx.lineWidth = lineW;
   ctx.font = buildFontString(500, 20, fontFamily);
-  ctx.textBaseline = 'top';
 
-  // Top 14% safe zone
+  // Top safe boundary (264 px)
   ctx.beginPath();
   ctx.moveTo(0, SAFE_TOP);
   ctx.lineTo(STORY_WIDTH, SAFE_TOP);
   ctx.stroke();
   ctx.textAlign = 'right';
-  ctx.fillText('14%', rightMarginX - 10, SAFE_TOP + 8);
+  ctx.textBaseline = 'top';
+  ctx.fillText(`${SAFE_TOP}`, STORY_WIDTH - MARGIN_X, SAFE_TOP + 8);
 
-  // Bottom 18% safe zone
+  // Bottom safe boundary (1728 px)
   ctx.beginPath();
   ctx.moveTo(0, bottomSafeY);
   ctx.lineTo(STORY_WIDTH, bottomSafeY);
   ctx.stroke();
   ctx.textBaseline = 'bottom';
-  ctx.fillText('18%', rightMarginX - 10, bottomSafeY - 8);
+  ctx.fillText(`${bottomSafeY}`, STORY_WIDTH - MARGIN_X, bottomSafeY - 8);
 
-  // Left and right 64px margin guides
+  // Left axis (64 px) and right asymmetric 2/3 text column boundary (784 px)
   ctx.beginPath();
   ctx.moveTo(MARGIN_X, 0);
   ctx.lineTo(MARGIN_X, STORY_HEIGHT);
-  ctx.moveTo(rightMarginX, 0);
-  ctx.lineTo(rightMarginX, STORY_HEIGHT);
+  ctx.moveTo(TEXT_RIGHT_X, 0);
+  ctx.lineTo(TEXT_RIGHT_X, STORY_HEIGHT);
   ctx.stroke();
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('64', MARGIN_X + 10, SAFE_TOP + 8);
+  ctx.fillText(`${MARGIN_X}`, MARGIN_X + 10, SAFE_TOP + 8);
+  ctx.fillText(`${TEXT_RIGHT_X}`, TEXT_RIGHT_X + 10, SAFE_TOP + 8);
 
-  // Dashed optical center guide
+  // Dashed optical center guide (896 px)
   ctx.setLineDash([8, 8]);
   ctx.beginPath();
   ctx.moveTo(0, OPTICAL_CENTER_Y);
@@ -478,9 +506,11 @@ export function renderStory(ctx, state, options = { mode: 'preview' }) {
         layout.primary.fontSize,
         layout.fontFamily
       );
+      setCanvasLetterSpacing(ctx, layout.primary.tracking);
       for (let i = 0; i < layout.primary.lines.length; i += 1) {
         drawTrackedLine(ctx, layout.primary.lines[i], layout.primary.tracking);
       }
+      setCanvasLetterSpacing(ctx, 0);
     }
 
     if (layout.secondary.lines.length > 0) {
@@ -490,6 +520,7 @@ export function renderStory(ctx, state, options = { mode: 'preview' }) {
         layout.secondary.fontSize,
         layout.fontFamily
       );
+      setCanvasLetterSpacing(ctx, layout.secondary.tracking);
       for (let i = 0; i < layout.secondary.lines.length; i += 1) {
         drawTrackedLine(
           ctx,
@@ -497,6 +528,7 @@ export function renderStory(ctx, state, options = { mode: 'preview' }) {
           layout.secondary.tracking
         );
       }
+      setCanvasLetterSpacing(ctx, 0);
     }
     ctx.restore();
   }

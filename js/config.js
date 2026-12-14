@@ -2,10 +2,11 @@ export const STORY_WIDTH = 1080;
 export const STORY_HEIGHT = 1920;
 
 export const MARGIN_X = 64;
-export const MAX_TEXT_WIDTH = 952;
+export const MAX_TEXT_WIDTH = 720;
+export const TEXT_RIGHT_X = MARGIN_X + MAX_TEXT_WIDTH;
 
-export const SAFE_TOP = 269;
-export const SAFE_BOTTOM = 346;
+export const SAFE_TOP = 264;
+export const SAFE_BOTTOM = 192;
 
 export const TOP_ANCHOR_Y = SAFE_TOP + 48;
 export const BOTTOM_ANCHOR_Y = STORY_HEIGHT - SAFE_BOTTOM - 48;
@@ -26,40 +27,40 @@ export const COLORS = {
 
 export const SCALES = {
   S: {
-    primarySize: 44,
+    primarySize: 36,
     primaryWeight: 500,
-    primaryLineHeight: 54,
-    primaryTracking: -0.66,
-    secondarySize: 28,
+    primaryLineHeight: 36 * 1.28,
+    primaryTracking: -0.015 * 36,
+    secondarySize: 30,
     secondaryWeight: 400,
-    secondaryLineHeight: 37,
-    secondaryTracking: 0.28,
+    secondaryLineHeight: 30 * 1.28,
+    secondaryTracking: 0,
     secondaryAlpha: 0.68,
-    blockGap: 22,
+    blockGap: 14,
   },
   M: {
-    primarySize: 58,
+    primarySize: 44,
     primaryWeight: 500,
-    primaryLineHeight: 68,
-    primaryTracking: -1.16,
-    secondarySize: 32,
+    primaryLineHeight: 44 * 1.24,
+    primaryTracking: -0.015 * 44,
+    secondarySize: 34,
     secondaryWeight: 400,
-    secondaryLineHeight: 42,
-    secondaryTracking: 0.32,
+    secondaryLineHeight: 34 * 1.26,
+    secondaryTracking: 0,
     secondaryAlpha: 0.68,
-    blockGap: 28,
+    blockGap: 18,
   },
   L: {
-    primarySize: 76,
+    primarySize: 56,
     primaryWeight: 500,
-    primaryLineHeight: 87,
-    primaryTracking: -1.9,
-    secondarySize: 36,
+    primaryLineHeight: 56 * 1.18,
+    primaryTracking: -0.02 * 56,
+    secondarySize: 38,
     secondaryWeight: 400,
-    secondaryLineHeight: 46,
-    secondaryTracking: 0.18,
+    secondaryLineHeight: 38 * 1.24,
+    secondaryTracking: 0,
     secondaryAlpha: 0.68,
-    blockGap: 34,
+    blockGap: 22,
   },
 };
 
