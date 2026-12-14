@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="9:16">
+  <meta name="theme-color" content="#F7F7F7">
+  <title>9:16 — Story Grid</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./styles/fonts.css">
+  <link rel="stylesheet" href="./styles/app.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-mark">9:16</span>
+        <span class="status-readout" id="status-readout" role="status" aria-live="polite">NO PHOTO</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-topbar" id="btn-photo">Photo</button>
+        <button type="button" class="btn btn-topbar" id="btn-grid" aria-pressed="false">Grid / Safe</button>
+      </div>
+      <input type="file" id="file-input" accept="image/*" hidden>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-panel" aria-label="Story preview">
+        <div class="stage-frame">
+          <canvas id="story-canvas" width="1080" height="1920" aria-label="9:16 Instagram Story preview canvas"></canvas>
+        </div>
+      </section>
+
+      <section class="deck-panel" aria-label="Story layout controls">
+        <div class="control-deck">
+          <div class="field-group">
+            <label class="field-label" for="input-primary">Primary</label>
+            <textarea
+              id="input-primary"
+              class="text-input text-area"
+              rows="2"
+              placeholder="Headline or statement"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-secondary">Secondary</label>
+            <input
+              type="text"
+              id="input-secondary"
+              class="text-input"
+              placeholder="Role, date, or caption"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            >
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" id="label-grid">Grid</span>
+            <div class="segmented segmented-4" role="group" aria-labelledby="label-grid">
+              <button type="button" class="seg-btn" data-preset="top" aria-pressed="false">Top</button>
+              <button type="button" class="seg-btn" data-preset="bottom" aria-pressed="true">Bottom</button>
+              <button type="button" class="seg-btn" data-preset="split" aria-pressed="false">Split</button>
+              <button type="button" class="seg-btn" data-preset="center" aria-pressed="false">Center-Left</button>
+            </div>
+          </div>
+
+          <div class="control-split">
+            <div class="field-group">
+              <span class="field-label" id="label-size">Size</span>
+              <div class="segmented segmented-3" role="group" aria-labelledby="label-size">
+                <button type="button" class="seg-btn" data-scale="S" aria-pressed="false">S</button>
+                <button type="button" class="seg-btn" data-scale="M" aria-pressed="true">M</button>
+                <button type="button" class="seg-btn" data-scale="L" aria-pressed="false">L</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" id="label-ink">Ink</span>
+              <div class="segmented segmented-2" role="group" aria-labelledby="label-ink">
+                <button type="button" class="seg-btn seg-ink" data-color="#FFFFFF" aria-pressed="true">
+                  <span class="ink-swatch ink-swatch-white" aria-hidden="true"></span>
+                  <span>White</span>
+                </button>
+                <button type="button" class="seg-btn seg-ink" data-color="#111111" aria-pressed="false">
+                  <span class="ink-swatch ink-swatch-black" aria-hidden="true"></span>
+                  <span>Black</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="zoom-header">
+              <label class="field-label" for="zoom-slider">Zoom</label>
+              <output class="zoom-readout" id="zoom-readout" for="zoom-slider">1.00×</output>
+            </div>
+            <div class="zoom-row">
+              <input type="range" id="zoom-slider" class="zoom-slider" min="1" max="3" step="0.01" value="1" disabled>
+              <button type="button" class="btn btn-reset" id="btn-reset" disabled>Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="export-bar">
+          <button type="button" class="btn btn-primary" id="btn-export-story" disabled>Export Story</button>
+          <button type="button" class="btn btn-secondary" id="btn-export-text" disabled>Text PNG</button>
+        </footer>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
