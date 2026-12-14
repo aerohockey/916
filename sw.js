@@ -1,4 +1,4 @@
-const CACHE_NAME = 'story-grid-v6';
+const CACHE_NAME = 'story-grid-v7';
 
 const PRECACHE_ASSETS = [
   './',
@@ -6,7 +6,6 @@ const PRECACHE_ASSETS = [
   './manifest.json',
   './styles/fonts.css',
   './styles/app.css',
-  './fonts/Inter-Regular.woff2',
   './fonts/Inter-Medium.woff2',
   './js/config.js',
   './js/image.js',

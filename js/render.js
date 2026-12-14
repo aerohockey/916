@@ -81,12 +81,29 @@ function measureTrackedText(ctx, text, tracking) {
   };
 }
 
+export function applyTypographer(paragraph) {
+  if (!paragraph) return '';
+  let out = paragraph.replace(/\t/g, ' ');
+  // Keep em-dash attached to the preceding word.
+  out = out.replace(/(\S) +(?=—)/g, '$1\u00A0');
+
+  // Glue 1-2 letter words (RU/EN prepositions, conjunctions, particles) to the next word.
+  const shortWordPattern = /(^|[\s\u00A0«"„(\[])(\p{L}{1,2}) +(?=\S)/gu;
+  let prev;
+  do {
+    prev = out;
+    out = out.replace(shortWordPattern, '$1$2\u00A0');
+  } while (out !== prev);
+
+  return out;
+}
+
 function wrapParagraph(ctx, paragraph, maxWidth, tracking) {
   if (paragraph === '') {
     return [{ text: '', graphemes: [], width: 0 }];
   }
 
-  const normalized = paragraph.replace(/\t/g, ' ');
+  const normalized = applyTypographer(paragraph);
   const words = normalized.split(' ');
   const wrapped = [];
 
@@ -210,21 +227,25 @@ export function getActiveFontFamily() {
 export async function ensureFontsReady() {
   if (typeof document === 'undefined' || !document.fonts) return;
 
-  try {
-    if (document.fonts.ready) {
-      await document.fonts.ready;
-    }
-  } catch {
-    // Ignore font readiness errors.
+  const loads = [];
+  if (typeof document.fonts.load === 'function') {
+    const sample = 'АаAa0123';
+    loads.push(
+      document.fonts.load('500 36px "Inter"', sample).catch(() => null),
+      document.fonts.load('500 44px "Inter"', sample).catch(() => null),
+      document.fonts.load('500 56px "Inter"', sample).catch(() => null)
+    );
   }
 
-  const loads = [];
   try {
     for (const face of document.fonts) {
       const normalizedFamily = String(face.family || '')
         .replace(/^['"]|['"]$/g, '')
         .trim();
-      if (normalizedFamily === 'CustomStory' && typeof face.load === 'function') {
+      if (
+        (normalizedFamily === 'Inter' || normalizedFamily === 'CustomStory') &&
+        typeof face.load === 'function'
+      ) {
         loads.push(face.load().catch(() => null));
       }
     }
@@ -234,6 +255,14 @@ export async function ensureFontsReady() {
 
   if (loads.length > 0) {
     await Promise.all(loads);
+  }
+
+  try {
+    if (document.fonts.ready) {
+      await document.fonts.ready;
+    }
+  } catch {
+    // Ignore font readiness errors.
   }
 }
 

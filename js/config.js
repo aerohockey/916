@@ -2,7 +2,7 @@ export const STORY_WIDTH = 1080;
 export const STORY_HEIGHT = 1920;
 
 export const MARGIN_X = 64;
-export const MAX_TEXT_WIDTH = 720;
+export const MAX_TEXT_WIDTH = 848;
 export const TEXT_RIGHT_X = MARGIN_X + MAX_TEXT_WIDTH;
 
 export const SAFE_TOP = 264;
@@ -16,7 +16,7 @@ export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 3;
 
 export const DEFAULT_FONT_FAMILY =
-  "'CustomStory', 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+  "'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, sans-serif";
 
 export const PRESETS = ['top', 'center', 'bottom'];
 
