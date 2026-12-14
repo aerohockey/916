@@ -1,4 +1,4 @@
-const CACHE_NAME = 'story-grid-v8';
+const CACHE_NAME = 'story-grid-v9';
 
 const PRECACHE_ASSETS = [
   './',

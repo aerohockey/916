@@ -14,6 +14,7 @@ import {
 import { attachCanvasGestures } from './gestures.js';
 import { exportStoryPng } from './export.js';
 
+const INITIAL_DEFAULTS = createInitialState();
 const state = createInitialState();
 
 const canvas = document.getElementById('story-canvas');
@@ -22,6 +23,7 @@ const ctx = canvas.getContext('2d');
 const statusReadout = document.getElementById('status-readout');
 const btnPhoto = document.getElementById('btn-photo');
 const btnGrid = document.getElementById('btn-grid');
+const btnReset = document.getElementById('btn-reset');
 const fileInput = document.getElementById('file-input');
 
 const textInput = document.getElementById('input-text');
@@ -69,6 +71,17 @@ function scheduleRender() {
   });
 }
 
+function isAppPristine() {
+  return (
+    !state.image &&
+    state.text === INITIAL_DEFAULTS.text &&
+    state.preset === INITIAL_DEFAULTS.preset &&
+    state.scale === INITIAL_DEFAULTS.scale &&
+    state.color === INITIAL_DEFAULTS.color &&
+    state.showGrid === INITIAL_DEFAULTS.showGrid
+  );
+}
+
 function syncButtons() {
   btnGrid.setAttribute('aria-pressed', String(state.showGrid));
 
@@ -83,6 +96,7 @@ function syncButtons() {
   }
 
   const hasText = Boolean(state.text.trim());
+  btnReset.disabled = isExporting || isAppPristine();
   btnExportStory.disabled = isExporting || !state.image;
   btnExportText.disabled = isExporting || !hasText;
 }
@@ -185,6 +199,18 @@ function resetTransform() {
   state.offsetY = 0;
   scheduleRender();
 }
+
+function resetAll() {
+  if (isExporting) return;
+  revokeImage(state.image);
+  Object.assign(state, createInitialState());
+  textInput.value = '';
+  fileInput.value = '';
+  syncAllControls();
+  scheduleRender();
+}
+
+btnReset.addEventListener('click', resetAll);
 
 attachCanvasGestures(canvas, {
   getState: () => state,
