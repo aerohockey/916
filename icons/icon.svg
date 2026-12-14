@@ -1,13 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <rect x="0" y="0" width="512" height="512" fill="#111111"/>
-  <rect x="181" y="100" width="2" height="312" fill="#2E2E2E"/>
-  <rect x="329" y="100" width="2" height="312" fill="#2E2E2E"/>
-  <rect x="171" y="139" width="170" height="2" fill="#4A4A4A"/>
-  <rect x="171" y="360" width="170" height="2" fill="#4A4A4A"/>
-  <rect x="183" y="322" width="136" height="14" fill="#F7F7F7"/>
-  <rect x="183" y="342" width="88" height="7" fill="#888888"/>
-  <rect x="165" y="94" width="182" height="6" fill="#F7F7F7"/>
-  <rect x="165" y="412" width="182" height="6" fill="#F7F7F7"/>
-  <rect x="165" y="94" width="6" height="324" fill="#F7F7F7"/>
-  <rect x="341" y="94" width="6" height="324" fill="#F7F7F7"/>
+  <text
+    x="256"
+    y="256"
+    fill="#FFFFFF"
+    font-family="Inter, 'Helvetica Neue', -apple-system, sans-serif"
+    font-weight="500"
+    font-size="196"
+    letter-spacing="-8"
+    text-anchor="middle"
+    dominant-baseline="central"
+  >916</text>
 </svg>
